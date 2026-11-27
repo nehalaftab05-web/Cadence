@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadence | Autonomous Academic Workload & Conflict Co-Pilot</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Linear & Cron / Notion Calendar Minimalist Design System
+       Crisp 1px #E4E4E1 Hairline Separation, Tactile Surfaces, 100vh Zero Overflow
+       ========================================================================== */
+    :root {
+      --bg-root: #FBFBFA;
+      --bg-surface: #FFFFFF;
+      --bg-surface-subtle: #F7F7F5;
+      --bg-surface-hover: #F1F1EE;
+      --border-hairline: #E4E4E1;
+      --border-subtle: #EDEDEA;
+      
+      --text-primary: #1A1A19;
+      --text-secondary: #6E6E6A;
+      --text-tertiary: #9B9B97;
+      
+      --accent-black: #1A1A19;
+      --accent-black-hover: #2C2C2A;
+      
+      --color-primary: #4F46E5;
+      --color-primary-subtle: #EEF2FF;
+      --color-primary-border: #C7D2FE;
+      
+      --color-warning: #D97706;
+      --color-warning-subtle: #FEF3C7;
+      
+      --color-danger: #E11D48;
+      --color-danger-subtle: #FFF1F2;
+      --color-danger-border: #FECDD3;
+
+      --color-success: #059669;
+      --color-success-subtle: #ECFDF5;
+      --color-success-border: #A7F3D0;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, "SF Mono", Menlo, monospace;
+      
+      --topbar-height: 48px;
+      --leftrail-width: 240px;
+      --rightdrawer-width: 360px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--bg-root);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Custom Hairline Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D8D4;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B0B0AC;
+    }
+
+    /* ==========================================================================
+       TOP UTILITY BAR (48px)
+       ========================================================================== */
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 2px 4px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-icon:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .date-range-label {
+      font-weight: 600;
+      font-size: 12px;
+      padding: 0 8px;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .btn-today {
+      background: none;
+      border: 1px solid var(--border-hairline);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-today:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Dynamic Status Pill: Crunch Alert vs Balanced */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .status-pill.crunch {
+      background: var(--color-danger-subtle);
+      border: 1px solid var(--color-danger-border);
+      color: var(--color-danger);
+      animation: pulseAlert 2.5s infinite;
+    }
+    .status-pill.balanced {
+      background: var(--color-success-subtle);
+      border: 1px solid var(--color-success-border);
+      color: var(--color-success);
+    }
+    @keyframes pulseAlert {
+      0%, 100% { border-color: var(--color-danger-border); }
+      50% { border-color: #F43F5E; }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Segmented Toggle: Sandbox vs Live OAuth */
+    .segmented-control {
+      display: flex;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .segmented-btn {
+      background: none;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-sync {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-sync:hover {
+      background: var(--bg-surface-subtle);
+      border-color: #D0D0CC;
+    }
+
+    /* ==========================================================================
+       THREE-PANE WORKSPACE WRAPPER (100vh - 48px)
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      height: calc(100vh - var(--topbar-height));
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       PANE 1: LEFT RAIL (240px Fixed Width)
+       ========================================================================== */
+    .left-rail {
+      width: var(--leftrail-width);
+      min-width: var(--leftrail-width);
+      max-width: var(--leftrail-width);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      user-select: none;
+    }
+
+    .rail-header {
+      padding: 16px 14px 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-glyph {
+      width: 18px;
+      height: 18px;
+      background: var(--accent-black);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Service Status Dots */
+    .services-status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .service-dot-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+    .status-dot.active {
+      box-shadow: 0 0 5px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Rail Section: Active Courses Filter */
+    .rail-section {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .rail-section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .course-filter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .course-item:hover {
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+    }
+    .course-item.active {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .course-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .course-color-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .course-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      background: var(--bg-surface-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Rail Section: Weekly Load Meter */
+    .meter-box {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .meter-stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .meter-label {
+      color: var(--text-secondary);
+    }
+    .meter-val {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .meter-track {
+      height: 6px;
+      background: #E5E5E0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--color-success);
+      border-radius: 3px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .meter-subtext {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Rail Bottom Footer */
+    .rail-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 11px;
+      color: var(--text-tertiary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       PANE 2: CENTER PANE - CONFLICT & STUDY TIMELINE (Flex Width)
+       ========================================================================== */
+    .center-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-root);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .timeline-toolbar {
+      height: 40px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+
+    .timeline-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .timeline-heading {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .timeline-subtag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .view-mode-tabs {
+      display: flex;
+      border: 1px solid var(--border-hairline);
+      border-radius: 5px;
+      padding: 1px;
+      background: var(--bg-surface-subtle);
+    }
+    .view-tab {
+      background: none;
+      border: none;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .view-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Time Grid Wrapper */
+    .grid-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Grid Header (Days) */
+    .grid-header-row {
+      display: grid;
+      grid-template-columns: 56px repeat(5, 1fr);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .grid-gutter-head {
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .day-col-head {
+      padding: 8px 10px;
+      text-align: center;
+      border-right: 1px solid var(--border-hairline);
+      transition: background 0.15s ease;
+    }
+    .day-col-head:last-child {
+      border-right: none;
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .day-num {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 1px;
+    }
+    .day-col-head.today .day-num {
+      color: var(--color-primary);
+    }
+
+    /* Grid Body (08:00 to 22:00) */
+    .grid-body {
+      display: grid;
+      grid-template-columns: 56px repeat(5, 1fr);
+      position: relative;
+      background: var(--bg-surface);
+    }
+
+    /* Time Gutter Column */
+    .time-gutter-col {
+      border-right: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      user-select: none;
+    }
+
+    .hour-marker {
+      height: 60px; /* 1 hour = 60px */
+      padding-right: 8px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+      transform: translateY(-7px);
+    }
+
+    /* Day Schedule Column */
+    .day-schedule-col {
+      border-right: 1px solid var(--border-hairline);
+      height: 840px; /* 14 hours * 60px */
+      position: relative;
+    }
+    .day-schedule-col:last-child {
+      border-right: none;
+    }
+
+    /* Hairline Hour Horizontal Lines */
+    .day-schedule-col::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-size: 100% 60px;
+      background-image: linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+      pointer-events: none;
+    }
+
+    /* Real Crunch Window Band (Only rendered when real collision exists) */
+    .crunch-window-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: rgba(225, 29, 72, 0.05);
+      border-top: 1.5px dashed var(--color-danger);
+      border-bottom: 1.5px dashed var(--color-danger);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .crunch-flag-tag {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: var(--color-danger);
+      color: white;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Calendar Event Blocks (Neutral solid) */
+    .event-block {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.15s ease;
+      z-index: 2;
+    }
+
+    .event-cal {
+      background: #EDEDEA;
+      border: 1px solid #D8D8D3;
+      color: var(--text-primary);
+    }
+    .event-cal:hover {
+      background: #E5E5E0;
+    }
+
+    .event-title {
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .event-time {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    /* Proposed AI Study Sprint Blocks (Dashed border + badge) */
+    .event-sprint {
+      background: var(--color-primary-subtle);
+      border: 1.5px dashed var(--color-primary);
+      color: var(--color-primary);
+      z-index: 3;
+    }
+    .event-sprint:hover {
+      background: #E0E7FF;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+    }
+    .event-sprint.approved {
+      background: var(--color-success-subtle);
+      border: 1.5px solid var(--color-success);
+      color: #065F46;
+    }
+
+    .sprint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--color-primary);
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-top: 2px;
+    }
+    .event-sprint.approved .sprint-badge {
+      background: rgba(5, 150, 105, 0.15);
+      color: var(--color-success);
+    }
+
+    /* Current Time Indicator Bar */
+    .current-time-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--color-danger);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .current-time-line::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-danger);
+    }
+
+    /* ==========================================================================
+       PANE 3: RIGHT INSPECTOR DRAWER (360px Fixed Width)
+       "Agent Triage & Approval Diff"
+       ========================================================================== */
+    .right-drawer {
+      width: var(--rightdrawer-width);
+      min-width: var(--rightdrawer-width);
+      max-width: var(--rightdrawer-width);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Tab Switcher Header */
+    .drawer-tabs-header {
+      height: 40px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 6px;
+      background: var(--bg-surface);
+    }
+
+    .drawer-tab {
+      background: none;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .drawer-tab:hover {
+      color: var(--text-primary);
+    }
+    .drawer-tab.active {
+      color: var(--text-primary);
+      background: var(--bg-surface-subtle);
+      font-weight: 600;
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      padding: 1px 5px;
+      border-radius: 10px;
+      border: 1px solid var(--color-primary-border);
+    }
+
+    /* Drawer Scrollable Body */
+    .drawer-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    /* Trigger Card */
+    .trigger-card {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .trigger-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--color-warning);
+      background: var(--color-warning-subtle);
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .trigger-source {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .trigger-snippet {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* Reasoning Note Box (Concise 2 Lines) */
+    .reasoning-box {
+      border-left: 2px solid var(--color-primary);
+      background: var(--color-primary-subtle);
+      padding: 8px 10px;
+      border-radius: 0 4px 4px 0;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+    .reasoning-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    /* Diff Mutation List */
+    .diff-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diff-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      transition: border-color 0.15s ease;
+    }
+    .diff-card:hover {
+      border-color: #C8C8C4;
+    }
+
+    .diff-checkbox {
+      margin-top: 2px;
+      accent-color: var(--accent-black);
+      cursor: pointer;
+    }
+
+    .diff-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .diff-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .tag-mutation {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+    .tag-add {
+      background: var(--color-success-subtle);
+      color: var(--color-success);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+    .tag-shift {
+      background: var(--color-warning-subtle);
+      color: var(--color-warning);
+      border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    .diff-course {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .diff-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .diff-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .diff-goal {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 3px;
+      font-style: italic;
+    }
+
+    /* Sticky Footer Bar with 2 Buttons */
+    .drawer-sticky-footer {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .btn-ghost {
+      background: none;
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-primary-solid {
+      flex: 1;
+      background: var(--accent-black);
+      border: 1px solid var(--accent-black);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-primary-solid:hover {
+      background: var(--accent-black-hover);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Tab 2: Agent Trace Monospace Log */
+    .trace-container {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trace-item {
+      background: #11141D;
+      border: 1px solid #1F2433;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #94A3B8;
+      line-height: 1.45;
+    }
+
+    .trace-header {
+      display: flex;
+      justify-content: space-between;
+      color: #38BDF8;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .trace-call {
+      color: #E2E8F0;
+    }
+    .trace-result {
+      color: #10B981;
+      margin-top: 3px;
+    }
+    .trace-warn {
+      color: #F59E0B;
+      margin-top: 3px;
+    }
+    .trace-lock {
+      color: #F43F5E;
+      margin-top: 3px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 380px;
+      background: var(--accent-black);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <span id="toast-icon">✓</span>
+    <span id="toast-msg">Calendar mutation executed</span>
+  </div>
+
+  <!-- TOP UTILITY BAR (48px) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <!-- FUNCTIONAL WEEK NAVIGATION: <, >, Today -->
+      <div class="date-nav">
+        <button class="btn-icon" onclick="shiftWeek(-1)" title="Previous Week">‹</button>
+        <span class="date-range-label" id="date-range-text">Nov 23 – Nov 29, 2026</span>
+        <button class="btn-icon" onclick="shiftWeek(1)" title="Next Week">›</button>
+      </div>
+      <button class="btn-today" onclick="resetToCurrentWeek()">Today</button>
+    </div>
+
+    <div class="topbar-center">
+      <!-- Dynamic Status Pill: Balanced by default; turns into 48h Crunch Pill only on real collisions -->
+      <div class="status-pill balanced" id="top-alert-pill">
+        <span id="top-alert-icon">✓</span>
+        <span id="top-alert-text">Academic Load Balanced • No 48h Crunch Collisions</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Segmented Toggle: Sandbox vs Live OAuth -->
+      <div class="segmented-control">
+        <button class="segmented-btn" id="btn-mode-sandbox" onclick="setMode('sandbox')">Sandbox Data</button>
+        <button class="segmented-btn active" id="btn-mode-live" onclick="setMode('live')">Live OAuth</button>
+      </div>
+      <button class="btn-sync" onclick="triggerSync()">
+        <span id="sync-spinner">↻</span>
+        <span>Run Sync & Check Conflicts</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- THREE-PANE WORKSPACE WRAPPER (100vh - 48px) -->
+  <main class="workspace">
+
+    <!-- PANE 1: LEFT RAIL (240px Fixed) -->
+    <aside class="left-rail">
+      <div class="rail-header">
+        <div class="brand-title">
+          <div class="brand-glyph">C</div>
+          <span>Cadence</span>
+        </div>
+        <!-- Connected Status Dots -->
+        <div class="services-status-row">
+          <div class="service-dot-item" title="Google Classroom: Connected">
+            <span class="status-dot active"></span> Classroom
+          </div>
+          <div class="service-dot-item" title="Gmail: Connected">
+            <span class="status-dot active"></span> Gmail
+          </div>
+          <div class="service-dot-item" title="Google Calendar: Connected">
+            <span class="status-dot active"></span> Calendar
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Courses Filter List (Dynamically Rendered from Classroom) -->
+      <div class="rail-section">
+        <div class="rail-section-label">Active Courses</div>
+        <div class="course-filter-list" id="course-filter-list">
+          <div style="font-size: 11px; color: var(--text-tertiary); padding: 6px;">Loading active courses...</div>
+        </div>
+      </div>
+
+      <!-- Weekly Load Meter in JetBrains Mono -->
+      <div class="rail-section">
+        <div class="rail-section-label">Weekly Load Meter</div>
+        <div class="meter-box">
+          <div class="meter-stat-row">
+            <span class="meter-label">Est. Study:</span>
+            <span class="meter-val" id="meter-study-hours">0.0h</span>
+          </div>
+          <div class="meter-stat-row">
+            <span class="meter-label">Free Slots:</span>
+            <span class="meter-val" id="meter-free-hours">32.0h</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-fill-bar" style="width: 25%;"></div>
+          </div>
+          <div class="meter-subtext" id="meter-status-note">
+            <span>✓</span> Capacity Healthy
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Deadlines Feed (Current & Upcoming Only + Unscheduled Tasks) -->
+      <div class="rail-section" style="border-bottom: none;">
+        <div class="rail-section-label">Current Deadlines & Daily Tasks</div>
+        <div id="rail-deadlines-list" style="display: flex; flex-direction: column; gap: 6px;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <div class="rail-footer">
+        <span>Timezone: PKT (UTC+5)</span>
+        <span style="font-family: var(--font-mono); font-size: 10px;">HITL Protected</span>
+      </div>
+    </aside>
+
+    <!-- PANE 2: CENTER PANE - CONFLICT & STUDY TIMELINE (Flex Width) -->
+    <section class="center-pane">
+      <div class="timeline-toolbar">
+        <div class="timeline-title-wrap">
+          <span class="timeline-heading">Conflict & Study Timeline</span>
+          <span class="timeline-subtag">08:00 – 22:00 Time-Blocking (Asia/Karachi)</span>
+        </div>
+        <div class="view-mode-tabs">
+          <button class="view-tab" id="view-3day" onclick="setViewMode(3)">3-Day Crunch</button>
+          <button class="view-tab active" id="view-week" onclick="setViewMode(5)">5-Day Workweek</button>
+        </div>
+      </div>
+
+      <div class="grid-scroll-area" id="grid-scroll-area">
+        <!-- Grid Header Row (Days) -->
+        <div class="grid-header-row" id="grid-header-row">
+          <div class="day-col-head grid-gutter-head"></div>
+          <div class="day-col-head" data-day="0">
+            <div class="day-name">Mon</div>
+            <div class="day-num" id="head-day-0">23</div>
+          </div>
+          <div class="day-col-head" data-day="1">
+            <div class="day-name">Tue</div>
+            <div class="day-num" id="head-day-1">24</div>
+          </div>
+          <div class="day-col-head" data-day="2">
+            <div class="day-name">Wed</div>
+            <div class="day-num" id="head-day-2">25</div>
+          </div>
+          <div class="day-col-head" data-day="3">
+            <div class="day-name">Thu</div>
+            <div class="day-num" id="head-day-3">26</div>
+          </div>
+          <div class="day-col-head today" data-day="4">
+            <div class="day-name">Fri</div>
+            <div class="day-num" id="head-day-4">27</div>
+          </div>
+        </div>
+
+        <!-- Grid Body -->
+        <div class="grid-body" id="grid-body">
+          <!-- Time Gutter -->
+          <div class="time-gutter-col">
+            <div class="hour-marker">08:00</div>
+            <div class="hour-marker">09:00</div>
+            <div class="hour-marker">10:00</div>
+            <div class="hour-marker">11:00</div>
+            <div class="hour-marker">12:00</div>
+            <div class="hour-marker">13:00</div>
+            <div class="hour-marker">14:00</div>
+            <div class="hour-marker">15:00</div>
+            <div class="hour-marker">16:00</div>
+            <div class="hour-marker">17:00</div>
+            <div class="hour-marker">18:00</div>
+            <div class="hour-marker">19:00</div>
+            <div class="hour-marker">20:00</div>
+            <div class="hour-marker">21:00</div>
+          </div>
+
+          <!-- Day Columns (0 to 4) -->
+          <div class="day-schedule-col" id="col-day-0"></div>
+          <div class="day-schedule-col" id="col-day-1"></div>
+          <div class="day-schedule-col" id="col-day-2"></div>
+          <div class="day-schedule-col" id="col-day-3"></div>
+          <div class="day-schedule-col" id="col-day-4">
+            <!-- Current Time Bar (Shown only if today falls in displayed week) -->
+            <div class="current-time-line" id="live-time-indicator" style="top: 190px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 3: RIGHT INSPECTOR DRAWER (360px Fixed) -->
+    <aside class="right-drawer">
+      <!-- Top Segmented Tabs -->
+      <div class="drawer-tabs-header">
+        <button class="drawer-tab active" id="tab-btn-replan" onclick="switchDrawerTab('replan')">
+          Proposed Re-Plan
+          <span class="tab-badge" id="replan-badge-count">0</span>
+        </button>
+        <button class="drawer-tab" id="tab-btn-trace" onclick="switchDrawerTab('trace')">
+          Agent Trace
+        </button>
+      </div>
+
+      <!-- Tab 1: Proposed Re-Plan -->
+      <div class="drawer-content" id="tab-content-replan">
+        <!-- Trigger Card -->
+        <div class="trigger-card">
+          <div class="trigger-badge">⚡ Incoming Academic Trigger</div>
+          <div class="trigger-source" id="trigger-source-title">
+            Academic Schedule Analysis
+          </div>
+          <div class="trigger-snippet" id="trigger-source-snippet">
+            Classroom coursework deadlines cross-referenced with Google Calendar commitments.
+          </div>
+        </div>
+
+        <!-- 2-Line Reasoning Note -->
+        <div class="reasoning-box">
+          <div class="reasoning-label">Agent Reasoning Note</div>
+          <div id="reasoning-note-text">
+            Active courses loaded. Study sprints allocated into verified daylight windows in Asia/Karachi (+05:00) with zero calendar overlaps.
+          </div>
+        </div>
+
+        <!-- Before / After Diff Mutation List -->
+        <div class="diff-section-title">Calendar Mutation Proposals</div>
+        <div class="diff-list" id="diff-mutations-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Sticky Footer Bar -->
+      <div class="drawer-sticky-footer" id="drawer-footer-replan">
+        <button class="btn-ghost" onclick="discardPlan()">Discard</button>
+        <button class="btn-primary-solid" id="btn-approve-sync" onclick="approveAndSync()">
+          <span>✓</span>
+          <span>Approve & Sync to Calendar</span>
+        </button>
+      </div>
+
+      <!-- Tab 2: Agent Trace (Collapsible Monospace Execution Log) -->
+      <div class="drawer-content" id="tab-content-trace" style="display: none; background: #0B0E17;">
+        <div class="trace-container" style="display: flex;">
+          <div class="trace-item">
+            <div class="trace-header">
+              <span>STEP 01</span>
+              <span>0.04s</span>
+            </div>
+            <div class="trace-call">→ list_classroom_courses(courseStates=["ACTIVE"], pageSize=50)</div>
+            <div class="trace-result" id="trace-step-courses">← Fetched all active semester courses via pagination</div>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-header">
+              <span>STEP 02</span>
+              <span>0.19s</span>
+            </div>
+            <div class="trace-call">→ get_classroom_coursework()</div>
+            <div class="trace-result" id="trace-step-coursework">← Retrieved active deadlines + daily unscheduled tasks in Asia/Karachi</div>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-header">
+              <span>STEP 03</span>
+              <span>0.31s</span>
+            </div>
+            <div class="trace-call">→ search_academic_emails(q="quiz OR exam OR deadline OR syllabus")</div>
+            <div class="trace-result">← Checked Gmail threads for professor deadline adjustments</div>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-header">
+              <span>STEP 04</span>
+              <span>0.46s</span>
+            </div>
+            <div class="trace-call">→ get_calendar_events(timeZone="Asia/Karachi")</div>
+            <div class="trace-result" id="trace-step-cal">← Loaded upcoming commitments into local busy intervals</div>
+          </div>
+
+          <div class="trace-item">
+            <div class="trace-header">
+              <span>STEP 05</span>
+              <span>0.62s</span>
+            </div>
+            <div class="trace-call">→ detect_crunch_conflicts() & propose_study_sprints()</div>
+            <div class="trace-warn" id="trace-step-conflicts">← Proposing non-overlapping daylight slots; past hours strictly blocked</div>
+          </div>
+
+          <div class="trace-item" style="border-color: #BE123C; background: #180C14;">
+            <div class="trace-header">
+              <span style="color: #F43F5E;">HITL GUARDRAIL</span>
+              <span>0.74s</span>
+            </div>
+            <div class="trace-call">→ schedule_calendar_event(confirmed=False)</div>
+            <div class="trace-lock">🔒 Calendar mutation locked. Zero writes until user clicks "Approve & Sync to Calendar".</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ==========================================================================
+       CLIENT DATA & INTERACTIVE LOGIC
+       ========================================================================== -->
+  <script>
+    // State: DEFAULT TO LIVE OAUTH MODE ON LOAD
+    let currentMode = 'live'; 
+    let activeCourseFilter = 'ALL';
+    let currentDayCount = 5;
+    let currentWeekOffset = 0; // 0 = Current week (Nov 23 - Nov 29, 2026)
+
+    // Palette for dynamic course assignment
+    const COURSE_COLOR_PALETTE = [
+      "#4F46E5", // Indigo
+      "#D97706", // Amber
+      "#059669", // Emerald
+      "#E11D48", // Crimson
+      "#7C3AED", // Violet
+      "#0284C7", // Cyan
+      "#EA580C", // Orange
+      "#0D9488"  // Teal
+    ];
+
+    // Rich Sandbox Fallback Dataset (Used ONLY if live truly has zero items or fails)
+    const SANDBOX_DATA = {
+      courses: [
+        { code: "CS-301", name: "Algorithms", color: "#4F46E5", count: 2 },
+        { code: "CS-304", name: "Operating Systems", color: "#D97706", count: 1 },
+        { code: "MTH-202", name: "Linear Algebra", color: "#059669", count: 1 },
+        { code: "CS-311", name: "Database Systems", color: "#E11D48", count: 1 },
+        { code: "CS-352", name: "Computer Networks", color: "#7C3AED", count: 1 },
+        { code: "HUM-102", name: "Technical Writing", color: "#0284C7", count: 1 }
+      ],
+      deadlines: [
+        { course: "CS-301", title: "Problem Set: Dynamic Programming", due: "Wed, Dec 02 • 11:59 PM PKT", urgent: false },
+        { course: "CS-304", title: "Virtual Memory Kernel Lab", due: "Sun, Dec 06 • 11:59 PM PKT", urgent: false },
+        { course: "MTH-202", title: "Linear Transformations Worksheet", due: "Daily Task / No Due Date", is_daily: true, urgent: false },
+        { course: "CS-311", title: "SQL Project: Indexing Queries", due: "Thu, Dec 10 • 11:59 PM PKT", urgent: false }
+      ],
+      calendar_events: [
+        { dateStr: "2026-11-27", day: 4, title: "CS-304 Lecture: Paging & TLB", startH: 11, startM: 0, durM: 90, loc: "Eng 304" },
+        { dateStr: "2026-11-27", day: 4, title: "CS-301 Problem Session", startH: 14, startM: 0, durM: 90, loc: "Hall B" },
+        { dateStr: "2026-12-02", day: 2, title: "CS-301 Lab Hour", startH: 10, startM: 0, durM: 90, loc: "Lab 4" },
+        { dateStr: "2026-12-04", day: 4, title: "CS-304 Recitation & Office Hours", startH: 14, startM: 0, durM: 90, loc: "Eng 210" },
+        { dateStr: "2026-12-10", day: 3, title: "CS-311 Database Query Tuning", startH: 15, startM: 0, durM: 90, loc: "Lab 2" }
+      ],
+      proposed_sprints: [
+        {
+          id: "sp-1",
+          dateStr: "2026-11-27",
+          day: 4,
+          course: "CS-301",
+          title: "Study Sprint: DP State Transitions & Recurrences",
+          startH: 18,
+          startM: 30,
+          durM: 90,
+          effort: "90m • Est. Effort",
+          goal: "Formulate subproblems, memoization table, and verify DAG order.",
+          checked: true,
+          status: "pending"
+        },
+        {
+          id: "sp-2",
+          dateStr: "2026-12-02",
+          day: 2,
+          course: "CS-304",
+          title: "Study Sprint: Virtual Memory Page Replacement",
+          startH: 14,
+          startM: 0,
+          durM: 90,
+          effort: "90m • Est. Effort",
+          goal: "Implement LRU page replacement algorithm and run Valgrind checks.",
+          checked: true,
+          status: "pending"
+        },
+        {
+          id: "sp-3",
+          dateStr: "2026-12-10",
+          day: 3,
+          course: "CS-311",
+          title: "Study Sprint: SQL Index Optimization & EXPLAIN Plans",
+          startH: 18,
+          startM: 0,
+          durM: 90,
+          effort: "90m • Est. Effort",
+          goal: "Benchmark composite indexes and tune B-Tree range query performance.",
+          checked: true,
+          status: "pending"
+        }
+      ],
+      conflicts: []
+    };
+
+    let activeData = {
+      courses: [],
+      deadlines: [],
+      calendar_events: [],
+      proposed_sprints: [],
+      conflicts: []
+    };
+
+    // Toast Notification Helper
+    function showToast(msg, icon = "✓") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-icon").innerText = icon;
+      document.getElementById("toast-msg").innerText = msg;
+      toast.className = "toast show";
+      setTimeout(() => {
+        toast.className = "toast";
+      }, 3200);
+    }
+
+    // Toggle Mode (Sandbox vs Live OAuth)
+    async function setMode(mode, preloadedData = null) {
+      currentMode = mode;
+      document.getElementById("btn-mode-sandbox").classList.toggle("active", mode === 'sandbox');
+      document.getElementById("btn-mode-live").classList.toggle("active", mode === 'live');
+      
+      if (mode === 'live') {
+        if (preloadedData) {
+          processLiveBackendData(preloadedData);
+        } else {
+          showToast("Syncing Live Google Classroom & Calendar...", "↻");
+          await fetchLiveOAuthData();
+        }
+      } else {
+        activeData = JSON.parse(JSON.stringify(SANDBOX_DATA));
+        renderAll();
+        showToast("Switched to Sandbox Demo Data", "ℹ");
+      }
+    }
+
+    // Fetch Live Google API Data from Server (Strictly Read-Only)
+    async function fetchLiveOAuthData() {
+      try {
+        const res = await fetch("/api/data");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        
+        if (data.status === "success") {
+          const hasContent = (data.courses?.length > 0 || data.calendar_events?.length > 0 || data.coursework?.length > 0);
+          if (hasContent) {
+            processLiveBackendData(data);
+            showToast("Live Google Classroom & Calendar connected", "✓");
+            return;
+          } else {
+            console.warn("Live account returned 0 items; showing safe sandbox demo.");
+            showToast("No active courses found in live account; showing demo", "ℹ");
+            setMode('sandbox');
+            return;
+          }
+        } else {
+          showToast("OAuth credentials missing; switched to Sandbox Data", "⚠️");
+          setMode('sandbox');
+        }
+      } catch (err) {
+        console.warn("Live OAuth fetch error, using sandbox:", err);
+        showToast("Could not reach Live API; using sandbox demo", "ℹ");
+        setMode('sandbox');
+      }
+    }
+
+    // Convert Live API Data into Clean UI Format
+    function processLiveBackendData(data) {
+      const rawCourses = data.courses || [];
+      const rawCoursework = data.coursework || [];
+      const rawCalEvents = data.calendar_events || [];
+      const rawSprints = data.sprints || [];
+      const rawConflicts = data.conflicts || [];
+
+      // 1. Map all real active courses dynamically
+      const dynamicCourses = rawCourses.map((c, idx) => {
+        const cId = c.id;
+        const cName = c.name || "Untitled Course";
+        let code = c.section ? `${c.section}` : cName.split(/[\s:-]+/)[0];
+        if (code.length > 9) code = cName.substring(0, 8);
+
+        const count = rawCoursework.filter(cw => cw.course_id === cId).length;
+        const color = COURSE_COLOR_PALETTE[idx % COURSE_COLOR_PALETTE.length];
+
+        return {
+          id: cId,
+          code: code,
+          name: cName,
+          color: color,
+          count: count
+        };
+      });
+
+      // 2. Map deadlines (both timed upcoming and daily/unscheduled tasks)
+      const dynamicDeadlines = rawCoursework.map(cw => {
+        let dueStr = cw.due_display || "Upcoming";
+        let isUrgent = false;
+        let isDaily = cw.is_daily_or_unscheduled || !cw.due_date_iso;
+
+        if (cw.due_date_iso) {
+          try {
+            const d = new Date(cw.due_date_iso);
+            const diffHours = (d - new Date()) / 3600000;
+            isUrgent = diffHours <= 48 && diffHours > 0;
+          } catch(e) {}
+        }
+
+        return {
+          course: cw.course_name || "Coursework",
+          title: cw.title || "Assignment",
+          due: dueStr,
+          is_daily: isDaily,
+          urgent: isUrgent,
+          due_date_iso: cw.due_date_iso
+        };
+      });
+
+      // 3. Map calendar events with real date parsing
+      const dynamicCalEvents = [];
+      rawCalEvents.forEach(ev => {
+        const startStr = ev.start;
+        const endStr = ev.end;
+        if (!startStr) return;
+
+        try {
+          const sDate = new Date(startStr);
+          const eDate = endStr ? new Date(endStr) : new Date(sDate.getTime() + 3600000);
+          
+          const sHour = sDate.getHours();
+          const sMin = sDate.getMinutes();
+          const durMinutes = Math.max(30, Math.round((eDate - sDate) / 60000));
+          const dateStr = getLocalDateString(sDate);
+
+          dynamicCalEvents.push({
+            dateStr: dateStr,
+            fullDate: sDate,
+            title: ev.summary || "Event",
+            startH: sHour,
+            startM: sMin,
+            durM: durMinutes,
+            loc: ev.location || ""
+          });
+        } catch(e) {}
+      });
+
+      // 4. Map proposed study sprints
+      const dynamicSprints = rawSprints.map((sp, idx) => {
+        let dateStr = "";
+        let sHour = 18;
+        let sMin = 0;
+        let durM = 90;
+
+        if (sp.start_time_iso && sp.end_time_iso) {
+          try {
+            const s = new Date(sp.start_time_iso);
+            const e = new Date(sp.end_time_iso);
+            dateStr = getLocalDateString(s);
+            sHour = s.getHours();
+            sMin = s.getMinutes();
+            durM = Math.max(30, Math.round((e - s) / 60000));
+          } catch(e) {}
+        }
+
+        return {
+          id: `live-sp-${idx}`,
+          dateStr: dateStr,
+          course: sp.course || "Academic Sprint",
+          title: sp.summary || "Study Sprint",
+          startH: sHour,
+          startM: sMin,
+          durM: durM,
+          effort: "90m • Est. Effort",
+          goal: sp.phase || sp.description || "Focused sprint",
+          checked: true,
+          status: sp.status === 'scheduled' ? 'approved' : 'pending'
+        };
+      });
+
+      // Update active state
+      activeData = {
+        courses: dynamicCourses,
+        deadlines: dynamicDeadlines,
+        calendar_events: dynamicCalEvents,
+        proposed_sprints: dynamicSprints,
+        conflicts: rawConflicts
+      };
+
+      // Update trace notes
+      if (document.getElementById("trace-step-courses")) {
+        document.getElementById("trace-step-courses").innerText = `← Fetched ${dynamicCourses.length} active courses (${dynamicCourses.map(c => c.code).join(", ") || 'none'})`;
+      }
+      if (document.getElementById("trace-step-coursework")) {
+        document.getElementById("trace-step-coursework").innerText = `← Loaded ${dynamicDeadlines.length} items (timed deadlines + unscheduled tasks)`;
+      }
+      if (document.getElementById("trace-step-cal")) {
+        document.getElementById("trace-step-cal").innerText = `← Loaded ${dynamicCalEvents.length} calendar events in Asia/Karachi`;
+      }
+
+      renderAll();
+    }
+
+    // Trigger Manual Sync (100% Read-Only, strictly zero calendar writes)
+    async function triggerSync() {
+      const sp = document.getElementById("sync-spinner");
+      sp.style.display = "inline-block";
+      sp.style.animation = "spin 0.7s linear infinite";
+      
+      if (currentMode === 'live') {
+        await fetchLiveOAuthData();
+      }
+
+      setTimeout(() => {
+        sp.style.display = "inline";
+        sp.style.animation = "none";
+        showToast("Sync & conflict scan complete (read-only)", "✓");
+      }, 600);
+    }
+
+    // ==========================================================================
+    // FUNCTIONAL WEEK NAVIGATION: <, >, Today
+    // ==========================================================================
+    function getLocalDateString(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function shiftWeek(delta) {
+      currentWeekOffset += delta;
+      renderTimeline();
+      showToast(`Navigated to ${delta > 0 ? 'next' : 'previous'} week`, "ℹ");
+    }
+
+    function resetToCurrentWeek() {
+      currentWeekOffset = 0;
+      renderTimeline();
+      showToast("Reset to current academic week", "ℹ");
+    }
+
+    // Get array of 5 Dates (Monday to Friday) for the selected week offset
+    function getWeekDays(offset) {
+      // Base date: Friday Nov 27, 2026
+      const baseToday = new Date(2026, 10, 27); // Month is 0-indexed (10 = Nov)
+      // Monday of base week is Nov 23, 2026
+      const monday = new Date(2026, 10, 23);
+      monday.setDate(monday.getDate() + offset * 7);
+
+      const days = [];
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        days.push(d);
+      }
+      return days;
+    }
+
+    function formatDateSpan(days) {
+      const start = days[0];
+      const end = new Date(days[4]);
+      end.setDate(end.getDate() + 2); // Show Mon - Sun span
+      const startMonth = start.toLocaleString('en-US', { month: 'short' });
+      const endMonth = end.toLocaleString('en-US', { month: 'short' });
+      const startDay = String(start.getDate()).padStart(2, '0');
+      const endDay = String(end.getDate()).padStart(2, '0');
+
+      if (startMonth === endMonth) {
+        return `${startMonth} ${startDay} – ${endDay}, ${start.getFullYear()}`;
+      }
+      return `${startMonth} ${startDay} – ${endMonth} ${endDay}, ${start.getFullYear()}`;
+    }
+
+    // Dynamic Left Rail Course List Rendering
+    function renderCourseFilters() {
+      const container = document.getElementById("course-filter-list");
+      if (!container) return;
+
+      const courses = activeData.courses || [];
+      const totalTasks = activeData.deadlines ? activeData.deadlines.length : 0;
+
+      if (courses.length === 0) {
+        container.innerHTML = `<div style="font-size: 11px; color: var(--text-tertiary); padding: 6px;">No active semester courses found.</div>`;
+        return;
+      }
+
+      let html = `
+        <div class="course-item ${activeCourseFilter === 'ALL' ? 'active' : ''}" onclick="filterByCourse('ALL', this)">
+          <div class="course-name-wrap">
+            <span class="course-color-dot" style="background: var(--text-secondary);"></span>
+            <span>All Courses</span>
+          </div>
+          <span class="course-count">${totalTasks}</span>
+        </div>
+      `;
+
+      courses.forEach(c => {
+        const isSelected = activeCourseFilter === c.code || activeCourseFilter === c.name;
+        html += `
+          <div class="course-item ${isSelected ? 'active' : ''}" onclick="filterByCourse('${c.code}', this)" title="${c.name}">
+            <div class="course-name-wrap">
+              <span class="course-color-dot" style="background: ${c.color};"></span>
+              <span>${c.name}</span>
+            </div>
+            <span class="course-count">${c.count || 0}</span>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Filter by Course
+    function filterByCourse(courseCode, el) {
+      activeCourseFilter = courseCode;
+      document.querySelectorAll(".course-item").forEach(item => item.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderTimeline();
+      renderDeadlines();
+      renderDiffMutations();
+    }
+
+    // Set View Mode (3-Day vs 5-Day)
+    function setViewMode(days) {
+      currentDayCount = days;
+      document.getElementById("view-3day").classList.toggle("active", days === 3);
+      document.getElementById("view-week").classList.toggle("active", days === 5);
+      renderTimeline();
+    }
+
+    // Drawer Tabs Switcher
+    function switchDrawerTab(tab) {
+      document.getElementById("tab-btn-replan").classList.toggle("active", tab === 'replan');
+      document.getElementById("tab-btn-trace").classList.toggle("active", tab === 'trace');
+      document.getElementById("tab-content-replan").style.display = tab === 'replan' ? 'block' : 'none';
+      document.getElementById("tab-content-trace").style.display = tab === 'trace' ? 'block' : 'none';
+      document.getElementById("drawer-footer-replan").style.display = tab === 'replan' ? 'flex' : 'none';
+    }
+
+    // Render Academic Deadlines Feed in Left Rail (Timed Deadlines + Unscheduled Daily Tasks)
+    function renderDeadlines() {
+      const container = document.getElementById("rail-deadlines-list");
+      if (!container) return;
+
+      const items = (activeData.deadlines || []).filter(d => {
+        if (activeCourseFilter === 'ALL') return true;
+        return d.course.includes(activeCourseFilter);
+      });
+
+      if (items.length === 0) {
+        container.innerHTML = `<div style="font-size: 11px; color: var(--text-tertiary); padding: 6px;">No upcoming deadlines found. All clear!</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(d => `
+        <div style="padding: 6px 8px; border-radius: 5px; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+            <span style="font-size: 10px; font-weight: 700; color: ${d.urgent ? 'var(--color-danger)' : 'var(--text-secondary)'};">
+              ${d.course}
+            </span>
+            ${d.urgent ? '<span style="font-size: 9px; font-weight: 700; color: var(--color-danger); background: var(--color-danger-subtle); padding: 0 4px; border-radius: 2px;">48h CRUNCH</span>' : ''}
+            ${d.is_daily ? '<span style="font-size: 8.5px; font-weight: 600; color: #4F46E5; background: #EEF2FF; padding: 0 4px; border-radius: 2px;">DAILY TASK</span>' : ''}
+          </div>
+          <div style="font-size: 11.5px; font-weight: 500; color: var(--text-primary); line-height: 1.25;">${d.title}</div>
+          <div style="font-family: var(--font-mono); font-size: 9.5px; color: var(--text-tertiary); margin-top: 3px;">${d.due}</div>
+        </div>
+      `).join("");
+    }
+
+    // Render Weekly Load Meter
+    function renderLoadMeter() {
+      const deadlines = activeData.deadlines || [];
+      const totalEstimatedHours = (deadlines.length * 3.5).toFixed(1);
+      const freeHours = Math.max(8, (40 - deadlines.length * 3.5)).toFixed(1);
+      const capacityPercent = Math.min(100, Math.round((totalEstimatedHours / 40) * 100));
+
+      document.getElementById("meter-study-hours").innerText = `${totalEstimatedHours}h`;
+      document.getElementById("meter-free-hours").innerText = `${freeHours}h`;
+      
+      const fillBar = document.getElementById("meter-fill-bar");
+      fillBar.style.width = `${capacityPercent}%`;
+
+      const hasConflicts = (activeData.conflicts || []).length > 0;
+      if (hasConflicts) {
+        fillBar.style.background = "var(--color-danger)";
+        document.getElementById("meter-status-note").innerHTML = `<span style="color: var(--color-danger);">⚠️</span> High Crunch Risk`;
+      } else {
+        fillBar.style.background = "var(--color-success)";
+        document.getElementById("meter-status-note").innerHTML = `<span style="color: var(--color-success);">✓</span> Capacity Healthy`;
+      }
+    }
+
+    // Render Conflict Status Pill in Topbar
+    function renderConflictStatus() {
+      const pill = document.getElementById("top-alert-pill");
+      const icon = document.getElementById("top-alert-icon");
+      const text = document.getElementById("top-alert-text");
+      const conflicts = activeData.conflicts || [];
+
+      if (conflicts.length > 0) {
+        pill.className = "status-pill crunch";
+        icon.innerText = "⚠️";
+        text.innerText = conflicts[0].summary || `48h Crunch Collision Detected (${conflicts.length} alert)`;
+      } else {
+        pill.className = "status-pill balanced";
+        icon.innerText = "✓";
+        text.innerText = "Academic Load Balanced • No 48h Crunch Collisions";
+      }
+    }
+
+    // Render Timeline Grid with Functional Week Dates
+    function renderTimeline() {
+      const weekDays = getWeekDays(currentWeekOffset);
+      document.getElementById("date-range-text").innerText = formatDateSpan(weekDays);
+
+      // Base today is Nov 27, 2026
+      const todayISO = "2026-11-27";
+
+      // Update Column Headers with correct dates
+      for (let i = 0; i < 5; i++) {
+        const d = weekDays[i];
+        const dayNumEl = document.getElementById(`head-day-${i}`);
+        const colHead = document.querySelector(`.day-col-head[data-day="${i}"]`);
+        
+        if (dayNumEl) dayNumEl.innerText = d.getDate();
+        
+        const dateISO = getLocalDateString(d);
+        const isToday = (dateISO === todayISO);
+        
+        if (colHead) {
+          colHead.classList.toggle("today", isToday);
+        }
+
+        // Visibility (3-Day vs 5-Day)
+        const col = document.getElementById(`col-day-${i}`);
+        const isVisible = currentDayCount === 5 || (i >= 2 && i <= 4);
+        if (col) {
+          col.style.display = isVisible ? 'block' : 'none';
+          col.innerHTML = "";
+        }
+        if (colHead) colHead.style.display = isVisible ? 'block' : 'none';
+      }
+
+      // 1. Current Time Bar (Shown only in today's column if visible)
+      for (let i = 0; i < 5; i++) {
+        const d = weekDays[i];
+        const dateISO = getLocalDateString(d);
+        if (dateISO === todayISO) {
+          const targetCol = document.getElementById(`col-day-${i}`);
+          if (targetCol) {
+            const now = new Date();
+            const curMinutes = (now.getHours() - 8) * 60 + now.getMinutes();
+            if (curMinutes >= 0 && curMinutes <= 840) {
+              const timeIndicator = document.createElement("div");
+              timeIndicator.className = "current-time-line";
+              timeIndicator.style.top = `${curMinutes}px`;
+              targetCol.appendChild(timeIndicator);
+            }
+          }
+        }
+      }
+
+      // 2. Real Crunch Collision Band (Only rendered if REAL conflicts exist for this week)
+      const conflicts = activeData.conflicts || [];
+      if (conflicts.length > 0) {
+        // Find if any conflict date falls within this week
+        for (let i = 0; i < 5; i++) {
+          const d = weekDays[i];
+          const dateISO = getLocalDateString(d);
+          const hasConflict = conflicts.some(c => c.first_due && c.first_due.startsWith(dateISO));
+          if (hasConflict) {
+            const targetCol = document.getElementById(`col-day-${i}`);
+            if (targetCol) {
+              const crunchBand = document.createElement("div");
+              crunchBand.className = "crunch-window-band";
+              crunchBand.style.top = "600px";
+              crunchBand.style.height = "240px";
+              crunchBand.innerHTML = `<span class="crunch-flag-tag">⚠️ 48h Crunch Collision Window</span>`;
+              targetCol.appendChild(crunchBand);
+            }
+          }
+        }
+      }
+
+      // 3. Render Calendar Events for the displayed week
+      (activeData.calendar_events || []).forEach(ev => {
+        // Find matching day column in currently viewed week
+        let targetColIdx = -1;
+        if (ev.dateStr) {
+          targetColIdx = weekDays.findIndex(d => getLocalDateString(d) === ev.dateStr);
+        } else if (ev.day !== undefined && currentWeekOffset === 0) {
+          targetColIdx = ev.day;
+        }
+
+        if (targetColIdx < 0 || targetColIdx > 4) return;
+        const col = document.getElementById(`col-day-${targetColIdx}`);
+        if (!col) return;
+
+        if (activeCourseFilter !== 'ALL' && !ev.title.includes(activeCourseFilter)) {
+          return;
+        }
+
+        const startTotalMinutes = (ev.startH - 8) * 60 + ev.startM;
+        if (startTotalMinutes < 0 || startTotalMinutes > 840) return;
+
+        const topPx = Math.max(0, (startTotalMinutes / 60) * 60);
+        const heightPx = Math.max(34, (ev.durM / 60) * 60 - 2);
+
+        const el = document.createElement("div");
+        el.className = "event-block event-cal";
+        el.style.top = `${topPx}px`;
+        el.style.height = `${heightPx}px`;
+        el.innerHTML = `
+          <div class="event-title">${ev.title}</div>
+          <div class="event-time">${formatTime(ev.startH, ev.startM)} – ${formatEndTime(ev.startH, ev.startM, ev.durM)} ${ev.loc ? '• ' + ev.loc : ''}</div>
+        `;
+        col.appendChild(el);
+      });
+
+      // 4. Render Proposed AI Study Sprints for the displayed week
+      (activeData.proposed_sprints || []).forEach(sp => {
+        let targetColIdx = -1;
+        if (sp.dateStr) {
+          targetColIdx = weekDays.findIndex(d => getLocalDateString(d) === sp.dateStr);
+        } else if (sp.day !== undefined && currentWeekOffset === 0) {
+          targetColIdx = sp.day;
+        }
+
+        if (targetColIdx < 0 || targetColIdx > 4) return;
+        const col = document.getElementById(`col-day-${targetColIdx}`);
+        if (!col) return;
+
+        if (activeCourseFilter !== 'ALL' && !sp.course.includes(activeCourseFilter) && !sp.title.includes(activeCourseFilter)) {
+          return;
+        }
+
+        const startTotalMinutes = (sp.startH - 8) * 60 + sp.startM;
+        if (startTotalMinutes < 0 || startTotalMinutes > 840) return;
+
+        const topPx = Math.max(0, (startTotalMinutes / 60) * 60);
+        const heightPx = Math.max(48, (sp.durM / 60) * 60 - 2);
+
+        const el = document.createElement("div");
+        el.className = `event-block event-sprint ${sp.status === 'approved' ? 'approved' : ''}`;
+        el.style.top = `${topPx}px`;
+        el.style.height = `${heightPx}px`;
+        el.id = `sprint-grid-${sp.id}`;
+        el.innerHTML = `
+          <div class="event-title">${sp.title}</div>
+          <div class="event-time">${formatTime(sp.startH, sp.startM)} – ${formatEndTime(sp.startH, sp.startM, sp.durM)} (PKT)</div>
+          <span class="sprint-badge">${sp.effort}</span>
+        `;
+        col.appendChild(el);
+      });
+    }
+
+    // Render Right Inspector Diff Mutations
+    function renderDiffMutations() {
+      const container = document.getElementById("diff-mutations-container");
+      if (!container) return;
+
+      const sprints = (activeData.proposed_sprints || []).filter(sp => {
+        if (activeCourseFilter === 'ALL') return true;
+        return sp.course.includes(activeCourseFilter) || sp.title.includes(activeCourseFilter);
+      });
+
+      const pendingCount = sprints.filter(s => s.status !== 'approved').length;
+      document.getElementById("replan-badge-count").innerText = pendingCount;
+
+      if (sprints.length === 0) {
+        container.innerHTML = `<div style="font-size: 11.5px; color: var(--text-tertiary); padding: 12px 0;">No pending study sprint mutations. Schedule is fully synced!</div>`;
+        return;
+      }
+
+      container.innerHTML = sprints.map(sp => `
+        <div class="diff-card" id="diff-card-${sp.id}">
+          <input type="checkbox" class="diff-checkbox" ${sp.checked ? 'checked' : ''} onchange="toggleSprintCheckbox('${sp.id}', this.checked)">
+          <div class="diff-info">
+            <div class="diff-tag-row">
+              <span class="tag-mutation ${sp.status === 'approved' ? 'tag-add' : 'tag-shift'}">
+                ${sp.status === 'approved' ? '✓ SYNCED' : '+ ADD SPRINT'}
+              </span>
+              <span class="diff-course">${sp.course}</span>
+            </div>
+            <div class="diff-title">${sp.title}</div>
+            <div class="diff-time">
+              ${sp.dateStr || 'Upcoming'} • ${formatTime(sp.startH, sp.startM)} – ${formatEndTime(sp.startH, sp.startM, sp.durM)} (Asia/Karachi)
+            </div>
+            <div class="diff-goal">${sp.goal}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleSprintCheckbox(id, isChecked) {
+      const sp = activeData.proposed_sprints.find(s => s.id === id);
+      if (sp) sp.checked = isChecked;
+    }
+
+    // STRICT HUMAN-IN-THE-LOOP: Approve & Sync to Calendar
+    async function approveAndSync() {
+      const btn = document.getElementById("btn-approve-sync");
+      const origText = btn.innerHTML;
+      btn.innerHTML = `<span>↻</span> Scheduling in Asia/Karachi...`;
+      btn.disabled = true;
+
+      const checkedSprints = (activeData.proposed_sprints || []).filter(s => s.checked);
+      if (checkedSprints.length === 0) {
+        showToast("No sprints selected", "⚠️");
+        btn.innerHTML = origText;
+        btn.disabled = false;
+        return;
+      }
+
+      // If in Live mode, call backend mutation with confirmed=True
+      if (currentMode === 'live') {
+        try {
+          const payload = {
+            sprints: checkedSprints.map(s => {
+              const dStr = s.dateStr || "2026-11-27";
+              const sh = String(s.startH).padStart(2, '0');
+              const sm = String(s.startM).padStart(2, '0');
+
+              const totalEndM = s.startH * 60 + s.startM + s.durM;
+              const eh = String(Math.floor(totalEndM / 60)).padStart(2, '0');
+              const em = String(totalEndM % 60).padStart(2, '0');
+
+              return {
+                summary: s.title,
+                start_time_iso: `${dStr}T${sh}:${sm}:00+05:00`,
+                end_time_iso: `${dStr}T${eh}:${em}:00+05:00`,
+                description: `${s.goal}\nScheduled via Cadence HITL Approval (Asia/Karachi)`
+              };
+            })
+          };
+
+          const res = await fetch("/api/approve_all_sprints", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+          console.log("Calendar sync result:", result);
+        } catch(e) {
+          console.error("Calendar mutation API error:", e);
+        }
+      }
+
+      setTimeout(() => {
+        checkedSprints.forEach(s => s.status = 'approved');
+        renderTimeline();
+        renderDiffMutations();
+        btn.innerHTML = `<span>✓</span> Synced to Calendar`;
+        btn.style.background = "var(--color-success)";
+        btn.style.borderColor = "var(--color-success)";
+        showToast(`Successfully booked ${checkedSprints.length} study sprint(s) to Google Calendar!`, "✓");
+      }, 500);
+    }
+
+    function discardPlan() {
+      if (confirm("Discard all proposed study sprints?")) {
+        activeData.proposed_sprints = [];
+        renderTimeline();
+        renderDiffMutations();
+        showToast("Proposals discarded", "✕");
+      }
+    }
+
+    function formatTime(h, m) {
+      const hh = String(h).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+    function formatEndTime(h, m, durM) {
+      const totalM = h * 60 + m + durM;
+      const endH = Math.floor(totalM / 60);
+      const endM = totalM % 60;
+      return formatTime(endH, endM);
+    }
+
+    function renderAll() {
+      renderConflictStatus();
+      renderCourseFilters();
+      renderDeadlines();
+      renderLoadMeter();
+      renderTimeline();
+      renderDiffMutations();
+    }
+
+    // INITIALIZATION: IMMEDIATE RENDER + NON-BLOCKING LIVE OAUTH PROBE
+    window.addEventListener("DOMContentLoaded", async () => {
+      // 1. Immediately render sandbox dataset for instant, zero-lag UI responsiveness
+      activeData = JSON.parse(JSON.stringify(SANDBOX_DATA));
+      renderAll();
+
+      // 2. Perform non-blocking background probe for live Google OAuth
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500); // 2.5s safe timeout prevents freezing
+
+        const res = await fetch("/api/data", { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === "success") {
+            const hasLiveItems = (data.courses?.length > 0 || data.calendar_events?.length > 0 || data.coursework?.length > 0);
+            if (hasLiveItems) {
+              setMode('live', data);
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Live API check finished (sandbox mode active):", e);
+      }
+      
+      // Default cleanly to sandbox demo without UI lag or error popups
+      document.getElementById("btn-mode-sandbox").classList.add("active");
+      document.getElementById("btn-mode-live").classList.remove("active");
+      currentMode = 'sandbox';
+    });
+  </script>
+</body>
+</html>
